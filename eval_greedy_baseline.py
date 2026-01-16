@@ -11,9 +11,10 @@ from pathos.pools import ProcessPool
 from dataclasses import dataclass
 from simple_parsing import ArgumentParser
 
-from windgym.WindGym import FarmEval, AgentEvalFast
-from windgym.WindGym.Agents import GreedyAgent
+from WindGym import FarmEval, AgentEvalFast
+from WindGym.Agents import GreedyAgent
 from mpcrl import make_config
+from config import get_turbbox_path
 
 
 def make_config_greedy():
@@ -32,7 +33,7 @@ def test_fun_greedy(arg):
     """
     Function to evaluate greedy agent on a specific wind condition.
     """
-    from windgym.WindGym.utils.generate_layouts import generate_square_grid
+    from WindGym.utils.generate_layouts import generate_square_grid
 
     T_SIM = 1000  # Simulation time in seconds
 
@@ -48,7 +49,7 @@ def test_fun_greedy(arg):
     max_eps = arg[9]
     box = arg[10]
 
-    turbbox_path = f"/work/users/manils/rl_timestep/Boxes/V80env/{box}"
+    turbbox_path = get_turbbox_path(box)
 
     # Import the correct wind turbine
     if turbtype == "DTU10MW":
@@ -61,7 +62,7 @@ def test_fun_greedy(arg):
     # Get the farm layout
     x_pos, y_pos = generate_square_grid(turbine=turbine,
                                         nx=3, ny=1,
-                                        xDist=5, yDist=5)
+                                        xDist=6, yDist=6)
 
     # Create the evaluation environment (FarmEval, not MPCenv)
 
@@ -124,7 +125,7 @@ class EvalArgs:
     # Environment parameters (defaults match training)
     dt_sim: int = 10
     dt_env: int = 30
-    yaw_step: float = 0.3
+    yaw_step: float = 0.5
     turbtype: str = "DTU10MW"
     TI_type: str = "Random"
     max_eps: int = 30
@@ -142,8 +143,8 @@ if __name__ == '__main__':
 
     # Set default evaluation conditions
     wdirs = args.wdirs if args.wdirs is not None else [265, 270, 275]
-    wss = args.wss if args.wss is not None else [9]
-    TIs = args.TIs if args.TIs is not None else [0.05]
+    wss = args.wss if args.wss is not None else [10]
+    TIs = args.TIs if args.TIs is not None else [0.07]
     BOXES = args.boxes if args.boxes is not None else ["Random"]
     deterministic_modes = [args.deterministic]
 

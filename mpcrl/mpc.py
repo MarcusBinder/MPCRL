@@ -113,20 +113,15 @@ class WindFarmModel:
 
     def update_conditions(self, U_inf, TI, wd, U_adv=None):
         """Update environmental conditions and rebuild necessary structures."""
-        # Apply minimum thresholds to prevent numerical issues in PyWake
-        # MIN_TI = 0.01  # Minimum turbulence intensity to prevent division by zero
-        # MIN_WS = 3.0   # Minimum wind speed for valid physics
-
         self.U_inf = U_inf
         self.wd = wd
         self.TI = TI
 
         self.site = UniformSite(p_wd=[1.0], ti=self.TI)
         self.wfm = Blondel_Cathelain_2020(
-            self.site, self.wt, 
+            self.site, self.wt,
             superpositionModel=SquaredSum(),
-            # superpositionModel=MaxSum(),
-            turbulenceModel=CrespoHernandez(), 
+            turbulenceModel=CrespoHernandez(),
             deflectionModel=JimenezWakeDeflection()
         )
         
@@ -277,9 +272,7 @@ def optimize_farm_back2front(
         Default is False.
     """
     n_turbines = model.n_turbines
-    # print("Running the back-to-front optimization...")
-    # print("Using method: ", method)
-    # [0.5, 0.5] corresponds to no yaw adjustment. So it just holds current yaw.
+    # [0.5, 0.5] corresponds to no yaw adjustment - holds current yaw.
     if initial_params is None:
         initial_params = [[0.5, 0.5]] + [[0.5, 0.5] for _ in range(n_turbines - 1)]
     

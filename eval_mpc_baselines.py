@@ -15,6 +15,7 @@ import torch
 from mpcrl import MPCenvEval, make_config
 from mpc_baseline_agents import OracleMPCAgent, FrontTurbineMPCAgent, SimpleEstimatorMPCAgent
 from eval_sac_mpc import eval_single_fast_mpc
+from config import get_turbbox_path
 
 
 def make_config_with_TI():
@@ -32,7 +33,7 @@ def test_fun_baseline(arg):
     """
     Function to evaluate a baseline MPC agent on a specific wind condition.
     """
-    from windgym.WindGym.utils.generate_layouts import generate_square_grid
+    from WindGym.utils.generate_layouts import generate_square_grid
 
     T_SIM = 1000  # Simulation time in seconds
 
@@ -50,7 +51,7 @@ def test_fun_baseline(arg):
     box = arg[11]
     smoothing_window = arg[12]  # For front_turbine agent
 
-    turbbox_path = f"/work/users/manils/rl_timestep/Boxes/V80env/{box}"
+    turbbox_path = get_turbbox_path(box)
 
     # Import the correct wind turbine
     if turbtype == "DTU10MW":
@@ -137,36 +138,13 @@ class EvalArgs:
     # Environment parameters (defaults match training)
     dt_sim: int = 10
     dt_env: int = 60
-    yaw_step: float = 0.3
+    yaw_step: float = 0.5
     turbtype: str = "DTU10MW"
     TI_type: str = "Random"
     max_eps: int = 30
 
 
 if __name__ == '__main__':
-    import argparse
-
-    # parser = argparse.ArgumentParser(description='Evaluate MPC baseline agents')
-    # parser.add_argument('--agent_type', type=str, default='oracle',
-    #                     choices=['oracle', 'front_turbine', 'simple_estimator'],
-    #                     help='Type of baseline agent to evaluate')
-    # parser.add_argument('--output_name', type=str, default=None,
-    #                     help='Output filename (default: mpc_{agent_type}.nc)')
-    # parser.add_argument('--num_workers', type=int, default=4,
-    #                     help='Number of parallel workers')
-    # parser.add_argument('--smoothing_window', type=int, default=3,
-    #                     help='Smoothing window for front_turbine agent')
-
-    # cmd_args = parser.parse_args()
-
-    # # Create args with defaults
-    # args = EvalArgs(
-    #     agent_type=cmd_args.agent_type,
-    #     output_name=cmd_args.output_name,
-    #     num_workers=cmd_args.num_workers,
-    #     smoothing_window=cmd_args.smoothing_window
-    # )
-
     args = EvalArgs()
 
     parser = ArgumentParser()
@@ -175,9 +153,9 @@ if __name__ == '__main__':
     args = args.eval_args
 
     # Set default evaluation conditions
-    wdirs = args.wdirs if args.wdirs is not None else [270] #[265, 270, 275]
-    wss = args.wss if args.wss is not None else [10]
-    TIs = args.TIs if args.TIs is not None else [0.05]
+    wdirs = args.wdirs if args.wdirs is not None else [265, 270, 275] #[265, 270, 275]
+    wss = args.wss if args.wss is not None else [10] # [9]
+    TIs = args.TIs if args.TIs is not None else [0.07]
     BOXES = args.boxes if args.boxes is not None else ["Random"]
     deterministic_modes = [args.deterministic]
 

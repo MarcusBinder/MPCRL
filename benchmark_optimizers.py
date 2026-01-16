@@ -17,7 +17,12 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 # from your_module import WindFarmModel, run_farm_delay_loop_optimized, optimize_farm_back2front
 # from your_module import solve_2d_box  # strict-budget version with logging (already integrated by you)
 
-from mpcrl.mpc import *
+from mpcrl.mpc import (
+    WindFarmModel,
+    run_farm_delay_loop_optimized,
+    optimize_farm_back2front,
+    farm_energy,
+)
 import numpy as np
 from py_wake.examples.data.hornsrev1 import V80
 import matplotlib.pyplot as plt

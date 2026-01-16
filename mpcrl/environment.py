@@ -12,8 +12,7 @@ class MPCenv(WindFarmEnv):
     Wind Farm Environment with MPC controller.
     """
 
-    def __init__(self,
-                 **kwargs):
+    def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.dt_mpc = self.dt_env  # The MPC time step is the same as the environment time step
 
@@ -51,15 +50,6 @@ class MPCenv(WindFarmEnv):
         estimated_wd = (estimated_wd + 1) / 2 * (self.wd_scaling_max - self.wd_scaling_min) + self.wd_scaling_min
         estimated_ws = (estimated_ws + 1) / 2 * (self.ws_scaling_max - self.ws_scaling_min) + self.ws_scaling_min
         estimated_TI = (estimated_TI + 1) / 2 * (self.ti_scaling_max - self.ti_scaling_min) + self.ti_scaling_min
-
-        # Apply minimum thresholds to prevent numerical issues in PyWake
-        # MIN_TI = 0.01  # Minimum turbulence intensity
-        # MIN_WS = 3.0   # Minimum wind speed
-
-        # estimated_ws = max(estimated_ws, MIN_WS)
-        # estimated_TI = max(estimated_TI, MIN_TI)
-
-        # print(f"Estimated conditions - WD: {estimated_wd:.5f}, WS: {estimated_ws:.5f}, TI: {estimated_TI:.5f}")
 
         self.mpc_model.update_conditions(U_inf=estimated_ws, TI=estimated_TI, wd=estimated_wd)
         

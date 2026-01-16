@@ -14,6 +14,7 @@ import torch
 import torch.nn as nn
 
 from mpcrl import MPCenvEval, make_config
+from config import get_turbbox_path, get_runs_mpc_dir
 import wandb
 
 
@@ -318,7 +319,7 @@ def test_fun(arg):
     Function to evaluate a single model on a specific wind condition.
     This function is designed to be parallelized using pathos.
     """
-    from windgym.WindGym.utils.generate_layouts import generate_square_grid
+    from WindGym.utils.generate_layouts import generate_square_grid
 
     T_SIM = 1000  # Simulation time in seconds
 
@@ -336,12 +337,12 @@ def test_fun(arg):
     net_complexity = arg[11]
     box = arg[12]
 
-    turbbox_path = f"/work/users/manils/rl_timestep/Boxes/V80env/{box}"
+    turbbox_path = get_turbbox_path(box)
 
     model_name = model_path.split('_')[0]
     step = int(model_path.split('_')[1].split('.')[0])
 
-    model_folder = 'runs/' + model_name + '/' + model_path
+    model_folder = str(get_runs_mpc_dir() / model_name / model_path)
 
     # Import the correct wind turbine
     if turbtype == "DTU10MW":
@@ -354,7 +355,7 @@ def test_fun(arg):
     # Get the farm layout
     x_pos, y_pos = generate_square_grid(turbine=turbine,
                                         nx=3, ny=1,
-                                        xDist=5, yDist=5)
+                                        xDist=6, yDist=6)
 
     # Create the evaluation environment
     env = MPCenvEval(
@@ -363,7 +364,7 @@ def test_fun(arg):
         x_pos=x_pos,
         y_pos=y_pos,
         ws_scaling_min=6, ws_scaling_max=15,  # wind speed scaling
-        wd_scaling_min=250, wd_scaling_max=290,  # wind direction scaling
+        wd_scaling_min=270-30, wd_scaling_max=270+30,  # wind direction scaling
         ti_scaling_min=0.01, ti_scaling_max=0.15,  # turbulence intensity scaling
         TurbBox=turbbox_path,
         config=make_config(),
@@ -391,6 +392,7 @@ def test_fun(arg):
     model = Actor(env, hidden_sizes=net_arch).to(device)
 
     if os.path.exists(model_folder):
+        print("Loading this model: ", model_folder)
         model.load_state_dict(torch.load(model_folder, weights_only=True, map_location=torch.device('cpu'))[0])
     else:
         print("Model not found: ", model_folder)
@@ -450,8 +452,8 @@ if __name__ == '__main__':
 
     # Set default values if not provided
     wdirs = args.wdirs if args.wdirs is not None else [265, 270, 275]
-    wss = args.wss if args.wss is not None else [9]
-    TIs = args.TIs if args.TIs is not None else [0.05]
+    wss = args.wss if args.wss is not None else [10]
+    TIs = args.TIs if args.TIs is not None else [0.07]
     BOXES = args.boxes if args.boxes is not None else ["Random"]
     deterministic_modes = [args.deterministic]
 
@@ -459,7 +461,7 @@ if __name__ == '__main__':
         print("Please provide a model folder to evaluate.")
         exit(1)
     # Check if the model folder exists
-    model_folder = f"runs/{args.model_folder}"
+    model_folder = f"runs_MPC/{args.model_folder}"
     if not os.path.exists(model_folder):
         print(f"Model folder not found: {model_folder}")
         print("Please check the model folder path and try again.")
@@ -508,8 +510,8 @@ if __name__ == '__main__':
     if not use_wandb:
         print("not use_wandb")
         dt_sim = 10
-        dt_env = 30
-        yaw_step = 0.3
+        dt_env = 60
+        yaw_step = 0.5
         turbtype = "DTU10MW"
         TI_type = "Random"
         max_eps = 30
