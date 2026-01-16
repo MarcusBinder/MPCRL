@@ -1,16 +1,40 @@
-_manifest*
-*_OK
-events*
+# =============================================================================
+# MPCRL Project .gitignore
+# =============================================================================
 
-# Byte-compiled / optimized / DLL files
+# ===== Generated Outputs =====
+WB_*.csv
+*.png
+Hipersim_mann_*.nc
+mpc_parameter_search*.csv
+
+# ===== Training Runs and Models =====
+runs/
+runs_MPC/
+runs_old/
+TrainedAgents/
+wandb/
+
+# ===== Cache and Logs =====
 __pycache__/
 *.py[cod]
 *$py.class
+*.log
+.ipynb_checkpoints/
 
-# C extensions
-*.so
+# ===== Data Files =====
+*.nc
+data/*.nc
+Boxes/
+*.mann_l*.nc
+*.h5
+*.hdf5
 
-# Distribution / packaging
+# ===== Acados Generated Code =====
+c_generated_code/
+acados_ocp_param.json
+
+# ===== Python/Build =====
 .Python
 build/
 develop-eggs/
@@ -27,18 +51,25 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-runs/
-windgym/
 
-# PyInstaller
-*.manifest
-*.spec
+# ===== Virtual Environments =====
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+# ===== IDEs =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
 
-# Unit test / coverage reports
+# ===== Testing =====
 htmlcov/
 .tox/
 .coverage
@@ -50,88 +81,44 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# pyenv
-.python-version
-
-# Environment variables
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Data files (large NetCDF files)
-*.nc
-data/*.nc
-
-# Sphinx documentation
+# ===== Documentation =====
 docs/_build/
 
-# PyBuilder
-target/
-
-# mypy
+# ===== mypy =====
 .mypy_cache/
 .dmypy.json
 dmypy.json
 
 # ===== Project-Specific =====
+_manifest*
+*_OK
+events*
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+profile_default/
+ipython_config.py
+target/
 
-# Training outputs
-runs/
-wandb/
-# *.pt
+# Training checkpoints (keep .pt files if needed)
 *.pth
 *.ckpt
 checkpoints/
 
-# Large data files
-Boxes/
-*.mann_l*.nc
-*.h5
-*.hdf5
-
-# Results (keep CSV/figures but not intermediate files)
+# Results (intermediate files)
 results/data/*.pkl
 results/data/*.npy
 results/figures/*.tmp
-
-# Profiling results
 profile_results/
 
-# Temporary and backup files
+# Temporary files
 *.tmp
 *.bak
 tmp/
 temp/
-/c_generated_code
 *.txt
+!requirements.txt
 
-# Acados generated code
-c_generated_code/
-*.json
-!requirements.json
-
-# Log files
-*.log
-*_log_*.txt
-
-# Results (plots tracked individually if needed)
-results/plots/*.png
+# External packages
+windgym/
