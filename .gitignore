@@ -5,8 +5,10 @@
 # ===== Generated Outputs =====
 WB_*.csv
 *.png
+!figs/*.png
 Hipersim_mann_*.nc
 mpc_parameter_search*.csv
+mpc_parameter_search*.png
 
 # ===== Training Runs and Models =====
 runs/
@@ -122,3 +124,18 @@ temp/
 
 # External packages
 windgym/
+
+# ===== Removed from tracking (kept locally) =====
+EVALUATION_SUMMARY.md
+How to Eval.md
+CLAUDE.md
+test.py
+test.ipynb
+Explaining.ipynb
+LookEvals.ipynb
+final_plots.ipynb
+plots/
+benchmark_out_mp/
+mpcrl/validation/figures/
+mpcrl/validation/data/
+mpcrl/validation/COST_FUNCTION_RATIONALE.md
